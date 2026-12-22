@@ -1,0 +1,5 @@
+firmware/.pio/
+artifacts/
+__pycache__/
+moe_verify
+moe_verify_s3
