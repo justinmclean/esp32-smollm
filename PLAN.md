@@ -23,9 +23,9 @@ At 8 bits the model is 135 MB, about 71 s a token from the card, and the runtime
 
 ## Reuse, not new code
 
-TinyMoE's runtime in `esp32-ai/runtime` already does most of this:
+Parts of TinyMoE's runtime in `esp32-ai/runtime` can be reused:
 
-- `moe.h` runs a Llama/Mixtral layout with grouped key/value heads, and dense models as one expert a layer, always chosen (the TinyMoE dense model). The feed-forward blocks come off the card through a callback, read by a task on the other core while this one computes.
+- `moe.h` runs a Llama/Mixtral layout with grouped key/value heads. It was written for mixture-of-experts models; SmolLM2 has no experts, so its feed-forward blocks go where that code expects experts, with a router that always picks the one block (as for the TinyMoE dense model). The feed-forward blocks come off the card through a callback, read by a task on the other core while this one computes.
 - `moe_s3.h` and `moe_s3_dot.S`: the 4-bit and 3-bit vector kernels. The `wide` build (`MOE_S3_MAX_COLS=2048`) covers a 1,536 input.
 - An int8 attention cache, a low-rank output head (score every token with a small copy, then only the best K with the real rows), input embedding rows read from the card one at a time (about 1 ms each).
 - `moe_tok.h` with byte-level BPE (GPT-2 style, from `research/cardmoe/board_export.py`), which is what SmolLM2 uses. ASCII prompts only.
@@ -78,7 +78,7 @@ The maths runs on one core while the other reads, so a token takes the card time
 
 ## Step 1 results so far (Mac, 20 December 2026)
 
-- `tools/convert.py` puts SmolLM2 into TinyMoE's layout (one always-chosen expert a layer). `tools/check_reference.py`: `tools/mixtral.py` on it matches Hugging Face's Llama code to 1.4e-4 in the logits, same top token at all 256 positions.
+- `tools/convert.py` renames SmolLM2's weights to the names TinyMoE's code reads: each layer's feed-forward block goes where that code expects an expert, with a router that always picks it. SmolLM2 itself has no experts. `tools/check_reference.py`: `tools/mixtral.py` on it matches Hugging Face's Llama code to 1.4e-4 in the logits, same top token at all 256 positions.
 - `tools/quality.py`, loss in nats a token on 4 x 512 tokens of WikiText:
 
 | Rounding | Loss |

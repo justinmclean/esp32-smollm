@@ -3,7 +3,7 @@ Adapted from research/tinymoe/export.py in github.com/justinmclean/esp32-ai (MIT
 
     python3 -I tools/export.py artifacts
 
-Reads artifacts/hf/ (tools/convert.py's output: SmolLM2 as one always-chosen expert a layer)
+Reads artifacts/hf/ (tools/convert.py's output: SmolLM2 under the names TinyMoE's code reads)
 and artifacts/wiki.txt, and writes to artifacts/board/:
 
   core.bin        flashed to the "model" partition and memory-mapped: the header, the norms,

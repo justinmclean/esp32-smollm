@@ -2,10 +2,10 @@
 
     python3 -I tools/convert.py artifacts/hf-raw artifacts/hf
 
-SmolLM2 is a dense Llama model. TinyMoE's code runs dense models as one expert a layer that
-is always chosen, so each layer's mlp.gate_proj, up_proj and down_proj become
-block_sparse_moe.experts.0.w1, w3 and w2, with a router of zeros (one expert: softmax gives
-it weight 1). The output head is the input embedding (tie_word_embeddings), so lm_head is a
+SmolLM2 is a dense Llama model with no experts. TinyMoE's code was written for a mixture of
+experts, so each layer's mlp.gate_proj, up_proj and down_proj are stored under the names it
+reads, block_sparse_moe.experts.0.w1, w3 and w2, with a router of zeros that always picks
+that block (softmax over one entry gives it weight 1). The output head is the input embedding (tie_word_embeddings), so lm_head is a
 copy of it. Weights go from bfloat16 to float32, which mixtral.load_safetensors expects.
 config.json gains num_local_experts and num_experts_per_tok, both 1.
 """
